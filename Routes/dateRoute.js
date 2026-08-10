@@ -61,12 +61,15 @@ function getPrimaryWorkshopDate(rawBody = {}) {
 }
 
 function getAdditionalWorkshopDates(bookingData = {}) {
-    return [
+    const dates = [
+        bookingData.class_date_2,
         bookingData.choose_the_2nd_date_for_your_career_readiness_class_work,
         bookingData.choose_the_3rd_date_for_your_career_readiness_class_work,
     ]
         .map(normalizeDate)
         .filter(Boolean);
+
+    return [...new Set(dates)];
 }
 
 async function bookClass(date, bookingData = {}) {
@@ -81,6 +84,9 @@ async function bookClass(date, bookingData = {}) {
         ...bookingData,
         date,
         which_career_readiness_date_are_you_interested_in_attending_work: classDate,
+        class_date_2: useAdditionalWorkshopDates
+            ? bookingData.class_date_2 || bookingData.choose_the_2nd_date_for_your_career_readiness_class_work
+            : '',
         choose_the_2nd_date_for_your_career_readiness_class_work: useAdditionalWorkshopDates
             ? bookingData.choose_the_2nd_date_for_your_career_readiness_class_work
             : '',
@@ -213,6 +219,9 @@ function buildBookingUpdate(body, date) {
         what_gender_do_you_identify_as_: body.what_gender_do_you_identify_as_,
         what_is_your_racial_and_ethnic_identity_: body.what_is_your_racial_and_ethnic_identity_,
         which_career_readiness_date_are_you_interested_in_attending_work: date,
+        class_date_2: useAdditionalWorkshopDates
+            ? normalizeDate(body.class_date_2 || body.choose_the_2nd_date_for_your_career_readiness_class_work) || ''
+            : '',
         choose_the_2nd_date_for_your_career_readiness_class_work: useAdditionalWorkshopDates
             ? normalizeDate(body.choose_the_2nd_date_for_your_career_readiness_class_work) || ''
             : '',
@@ -333,6 +342,7 @@ router.post('/hubspot-step-one', async (req, res) => {
                 phone: req.body.phone,
                 marketing_message_consent: req.body.marketing_message_consent,
                 which_career_readiness_date_are_you_interested_in_attending_work: date,
+                class_date_2: req.body.class_date_2 || '',
                 choose_the_2nd_date_for_your_career_readiness_class_work: req.body.choose_the_2nd_date_for_your_career_readiness_class_work || '',
                 choose_the_3rd_date_for_your_career_readiness_class_work: req.body.choose_the_3rd_date_for_your_career_readiness_class_work || '',
                 current_step: req.body.current_step || null,

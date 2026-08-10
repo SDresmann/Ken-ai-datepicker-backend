@@ -12,6 +12,7 @@ const HUBSPOT_DATE_PROPERTIES = new Set([
   'date_of_birth',
   'date_signed',
   'class_date',
+  'class_date_2',
 ]);
 
 const REQUIRED_WORKSHOP_DATE_PROPERTIES = new Set([
@@ -88,6 +89,9 @@ export function buildHubSpotContactPropertiesFromBooking(data = {}) {
     start_date_desired: workshopDate || '',
     which_career_readiness_date_are_you_interested_in_attending_work: workshopDate || '',
     class_date: workshopDate || '',
+    class_date_2: data.class_date_2 || data.choose_the_2nd_date_for_your_career_readiness_class_work
+      ? normalizeDateString(data.class_date_2 || data.choose_the_2nd_date_for_your_career_readiness_class_work)
+      : '',
     choose_the_2nd_date_for_your_career_readiness_class_work: data.choose_the_2nd_date_for_your_career_readiness_class_work
       ? normalizeDateString(data.choose_the_2nd_date_for_your_career_readiness_class_work)
       : '',
@@ -637,22 +641,20 @@ async function buildHubSpotFormFields(data = {}, stage = 'complete') {
     : null;
 
   const primaryWorkshopDate = properties.which_career_readiness_date_are_you_interested_in_attending_work;
-  const secondWorkshopDate = data.choose_the_2nd_date_for_your_career_readiness_class_work
-    ? normalizeDateString(data.choose_the_2nd_date_for_your_career_readiness_class_work)
-    : '';
+  const secondWorkshopDate = properties.class_date_2 || '';
   const thirdWorkshopDate = data.choose_the_3rd_date_for_your_career_readiness_class_work
     ? normalizeDateString(data.choose_the_3rd_date_for_your_career_readiness_class_work)
     : '';
 
   const formattedDates = config
     ? {
-        which_career_readiness_dates_are_you_interested_in_attending: await formatHubSpotFormDateField(
-          'which_career_readiness_dates_are_you_interested_in_attending',
+        class_date: await formatHubSpotFormDateField(
+          'class_date',
           primaryWorkshopDate,
           config
         ),
-        choose_your_2nd_date_for_career_readiness: await formatHubSpotFormDateField(
-          'choose_your_2nd_date_for_career_readiness',
+        class_date_2: await formatHubSpotFormDateField(
+          'class_date_2',
           secondWorkshopDate,
           config
         ),
@@ -663,8 +665,8 @@ async function buildHubSpotFormFields(data = {}, stage = 'complete') {
         ),
       }
     : {
-        which_career_readiness_dates_are_you_interested_in_attending: primaryWorkshopDate,
-        choose_your_2nd_date_for_career_readiness: secondWorkshopDate,
+        class_date: primaryWorkshopDate,
+        class_date_2: secondWorkshopDate,
         choose_your_3rd_date_for_career_readiness: thirdWorkshopDate,
       };
 
@@ -747,20 +749,18 @@ export async function prepareHubSpotFormSubmission(data = {}, { stage = 'complet
     return { skipped: true, reason: 'email is required for HubSpot form submission', stage };
   }
 
-  const workshopDateField = fields.find(
-    (field) => field.name === 'which_career_readiness_dates_are_you_interested_in_attending'
-  );
+  const workshopDateField = fields.find((field) => field.name === 'class_date');
   if (!workshopDateField?.value) {
     const primaryDate = data.which_career_readiness_date_are_you_interested_in_attending_work
       || data.class_date
       || '';
     throw new HubSpotSyncError(
-      'Workshop date does not match a HubSpot form option. Please choose one of the scheduled workshop dates.',
+      'Workshop date is required for HubSpot form submission.',
       {
         step: 'hubspot_form_submission',
         hubspot: {
           errors: [{
-            message: `Could not map workshop date "${primaryDate}" to which_career_readiness_dates_are_you_interested_in_attending`,
+            message: `Could not map workshop date "${primaryDate}" to class_date`,
             errorType: 'REQUIRED_FIELD',
           }],
         },
