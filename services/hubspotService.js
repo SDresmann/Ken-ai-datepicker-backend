@@ -247,14 +247,19 @@ const WORKSHOP_MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
+const WORKSHOP_MONTH_ALIASES = new Map(
+  WORKSHOP_MONTH_NAMES.flatMap((month, index) => [
+    [month.toLowerCase(), index],
+    [month.slice(0, 3).toLowerCase(), index],
+  ])
+);
+
 function parseWorkshopOptionDate(candidate, defaultYear = new Date().getFullYear()) {
   const match = String(candidate).match(/,\s*([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?/);
   if (!match) return '';
 
-  const monthIndex = WORKSHOP_MONTH_NAMES.findIndex(
-    (month) => month.toLowerCase() === match[1].toLowerCase()
-  );
-  if (monthIndex < 0) return '';
+  const monthIndex = WORKSHOP_MONTH_ALIASES.get(match[1].toLowerCase());
+  if (!Number.isInteger(monthIndex)) return '';
 
   const day = Number(match[2]);
   return `${defaultYear}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
