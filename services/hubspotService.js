@@ -653,6 +653,11 @@ async function buildHubSpotFormFields(data = {}, stage = 'complete') {
           primaryWorkshopDate,
           config
         ),
+        which_career_readiness_dates_are_you_interested_in_attending: await formatHubSpotFormDateField(
+          'which_career_readiness_dates_are_you_interested_in_attending',
+          primaryWorkshopDate,
+          config
+        ),
         class_date_2: await formatHubSpotFormDateField(
           'class_date_2',
           secondWorkshopDate,
@@ -666,6 +671,7 @@ async function buildHubSpotFormFields(data = {}, stage = 'complete') {
       }
     : {
         class_date: primaryWorkshopDate,
+        which_career_readiness_dates_are_you_interested_in_attending: primaryWorkshopDate,
         class_date_2: secondWorkshopDate,
         choose_your_3rd_date_for_career_readiness: thirdWorkshopDate,
       };
